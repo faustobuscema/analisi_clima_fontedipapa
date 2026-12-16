@@ -7,7 +7,7 @@ st.set_page_config(page_title="Analisi Climatica - Monterotondo/Fonte di Papa", 
 
 st.title("🌡️ Analisi del Cambiamento Climatico - Monterotondo/Fonte di Papa (RM)")
 st.markdown("> **Dopo aver realizzato un database con i dati meteorologici dal 2000 ad ottobre 2026, sono state elaborate alcune analisi.**")
-st.markdown(">I dati sono stati estratti da open-meteo.com e salvati in un database MySQL ospitato su Aiven. L'analisi è stata effettuata tramite un'API REST sviluppata in FastAPI, che esegue query SQL e calcoli statistici sui dati storici.")
+st.markdown(">I dati sono stati estratti da open-meteo.com e salvati in un database MySQL ospitato su TiDB Cloud. L'analisi è stata effettuata tramite un'API REST sviluppata in FastAPI, che esegue query SQL e calcoli statistici sui dati storici.")
 
 API_BASE_URL = "https://analisi-meteo.onrender.com" # Modifica se stai testando in localhost
 
