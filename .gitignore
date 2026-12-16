@@ -1,0 +1,29 @@
+# Byte-compiled / cache / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Variabili d'ambiente e segreti locali
+.env
+.env.*
+!.env.example
+
+# Certificati SSL locali (su Render si usa il Secret File)
+*.pem
+*.key
+
+# Backup database e configurazioni cloud locali
+database/*.sql
+database/tidb_cloud.txt
+
+# Editor e sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,92 @@
+
+latitude	longitude	elevation	utc_offset_seconds	timezone	timezone_abbreviation									
+42,0738	12,5948	22	0	GMT	GMT									
+														
+time	temperature_2m (°C)	relative_humidity_2m (%)	dew_point_2m (°C)	precipitation (mm)	weather_code (wmo code)	surface_pressure (hPa)	pressure_msl (hPa)	wind_speed_10m (km/h)	soil_temperature_0_to_7cm (°C)	soil_temperature_7_to_28cm (°C)	soil_temperature_28_to_100cm (°C)	soil_temperature_100_to_255cm (°C)	wind_direction_10m (°)	cloud_cover (%)
+
+mysqldump -u root -p --single-transaction --routines --triggers meteodb > meteodb_backup_20261205.sql
+
+select * from meteo_storico_load order by 1 desc;
+
+delete meteo_storico_load where id > 78456;
+
+INSERT INTO meteodb.meteo_storico (
+  `time`,
+  `temperature_2m (°C)`,
+  `relative_humidity_2m (%)`,
+  `dew_point_2m (°C)`,
+  `precipitation (mm)`,
+  `weather_code (wmo code)`,
+  `pressure_msl (hPa)`,
+  `surface_pressure (hPa)`,
+  `wind_speed_10m (km/h)`,
+  `soil_temperature_0_to_7cm (°C)`,
+  `soil_temperature_7_to_28cm (°C)`,
+  `soil_temperature_28_to_100cm (°C)`,
+  `soil_temperature_100_to_255cm (°C)`,
+  `wind_direction_10m (°)`,
+  `cloud_cover (%)`
+)
+SELECT
+  `time`,
+  `temperature_2m (°C)`,
+  `relative_humidity_2m (%)`,
+  `dew_point_2m (°C)`,
+  `precipitation (mm)`,
+  `weather_code (wmo code)`,
+  `pressure_msl (hPa)`,
+  `surface_pressure (hPa)`,
+  `wind_speed_10m (km/h)`,
+  `soil_temperature_0_to_7cm (°C)`,
+  `soil_temperature_7_to_28cm (°C)`,
+  `soil_temperature_28_to_100cm (°C)`,
+  `soil_temperature_100_to_255cm (°C)`,
+  `wind_direction_10m (°)`,
+  `cloud_cover (%)`
+FROM meteodb.meteo_storico_load;
+
+select * from meteodb.meteo_storico
+where YEAR (time)=2026;
+
+SELECT *
+FROM meteodb.meteo_storico
+WHERE `time` >= '2026-10-01 00:00:00'
+  AND `time` <  '2027-12-01 00:00:00';
+
+
+SELECT *
+FROM meteodb.meteo_storico
+WHERE `time` >= '1999-12-31 00:00:00'
+  AND `time` <  '2000-04-01 00:00:00'
+order by time asc;
+
+select *
+from meteo_storico
+where id=235224;
+
+ALTER TABLE meteo_storico ADD INDEX idx_time (time);
+
+
+
+CREATE TABLE `meteo_storico_load` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `time` datetime NOT NULL,
+  `temperature_2m (°C)` float DEFAULT NULL,
+  `relative_humidity_2m (%)` int DEFAULT NULL,
+  `dew_point_2m (°C)` float DEFAULT NULL,
+  `precipitation (mm)` float DEFAULT NULL,
+  `weather_code (wmo code)` int DEFAULT NULL,
+  `pressure_msl (hPa)` float DEFAULT NULL,
+  `surface_pressure (hPa)` float DEFAULT NULL,
+  `wind_speed_10m (km/h)` float DEFAULT NULL,
+  `soil_temperature_0_to_7cm (°C)` float DEFAULT NULL,
+  `soil_temperature_7_to_28cm (°C)` float DEFAULT NULL,
+  `soil_temperature_28_to_100cm (°C)` float DEFAULT NULL,
+  `soil_temperature_100_to_255cm (°C)` float DEFAULT NULL,
+  `wind_direction_10m (°)` int DEFAULT NULL,
+  `cloud_cover (%)` int DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+select * from meteo_storico_load;
+
