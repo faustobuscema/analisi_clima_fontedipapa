@@ -6,23 +6,36 @@ def get_termici_analytics(engine: Engine):
     # 1. Estraiamo solo i dati strettamente necessari per ottimizzare le performance
     query = text(
         """
-        SELECT 
+       SELECT
         `mese`,
-        `norm_t_media` AS temp_media,   -- as 'Normale climatologica 1999-2020 della temperatura media mensile (°C)',
-        `norm_t_max` AS temp_max,       -- as 'Normale climatologica 1999-2020 della temperatura minima media mensile (°C)',
-        `norm_t_min` AS temp_min,       -- as 'Normale climatologica 1999-2020 della temperatura massima media mensile (°C)',
-        `norm_escursione`,              -- as 'Normale climatologica 1999-2020 dell escursione termica diurna media (°C)',
-        `norm_pioggia_mm`,              -- as 'Normale climatologica 1999-2020 delle precipitazioni cumulate mensili (mm)',
-        `norm_giorni_piovosi`,          -- as 'Media 1999-2020 dei giorni piovosi nel mese (precipitazione >= 1.0 mm)',
-        `norm_notti_tropicali`,         -- as 'Media 1999-2020 delle notti tropicali nel mese (t_min >= 20°C)',
-        `norm_giorni_gelo`,             -- as 'Media 1999-2020 dei giorni di gelo nel mese (t_min < 0°C)',
-        `norm_giorni_caldi_30`,         -- as 'Media 1999-2020 dei giorni con temperatura massima >= 30°C nel mese',
-        `norm_pressione_msl`,           -- as 'Normale climatologica 1999-2020 della pressione media al livello del mare (hPa)',
-        `norm_suolo_profondo`          -- as 'Normale climatologica 1999-2020 della temperatura del suolo 100-255 cm (°C)'
+        `norm_t_media` AS temp_media,
+        `norm_t_max` AS temp_max,
+        `norm_t_min` AS temp_min,
+        `norm_escursione`,
+        `norm_pioggia_mm`,
+        `norm_giorni_piovosi`,
+        `norm_notti_tropicali`,
+        `norm_giorni_gelo`,
+        `norm_giorni_caldi_30`,
+        `norm_pressione_msl`,
+        `norm_suolo_profondo`
         FROM clima_normale_mensile
-   ORDER BY `mese` ASC
+        ORDER BY `mese` ASC
         """
     )
+
+  ## 'Normale climatologica 1999-2020 della temperatura media mensile (°C)'
+  ## 'Normale climatologica 1999-2020 della temperatura minima media mensile (°C)'
+  ## 'Normale climatologica 1999-2020 della temperatura massima media mensile (°C)'
+  ## 'Normale climatologica 1999-2020 dell escursione termica diurna media (°C)'
+  ## 'Normale climatologica 1999-2020 delle precipitazioni cumulate mensili (mm)'
+  ## 'Media 1999-2020 dei giorni piovosi nel mese (precipitazione >= 1.0 mm)'
+  ## 'Media 1999-2020 delle notti tropicali nel mese (t_min >= 20°C)'
+  ## 'Media 1999-2020 dei giorni di gelo nel mese (t_min < 0°C)'
+  ## 'Media 1999-2020 dei giorni con temperatura massima >= 30°C nel mese'
+  ## 'Normale climatologica 1999-2020 della pressione media al livello del mare (hPa)'
+  ##'Normale climatologica 1999-2020 della temperatura del suolo 100-255 cm (°C)'
+
 
     with engine.connect() as connection:
         df = pd.read_sql(query, con=connection)
