@@ -99,9 +99,9 @@ if dati:
         color="anomalia",
         color_continuous_scale=px.colors.sequential.Bluered,
         color_continuous_midpoint=0,
-        hover_data=["mese_nome"] if "mese_nome" in df_plot.columns else None,
+        hover_data=["mese"] if "mese" in df_plot.columns else None,
         title="Anomalie di Temperatura per Mese/Anno (Rosso = Più caldo della norma, Blu = Più freddo)",
-        labels={"anomalia": "Anomalia (°C)", "anno": "Anno", "mese_nome": "Mese"},
+        labels={"anomalia": "Anomalia (°C)", "anno": "Anno", "Mese": "Mese"},
         template="plotly_dark",
     )
     st.plotly_chart(fig_anomalie, width='stretch')
