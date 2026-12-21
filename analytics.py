@@ -35,6 +35,20 @@ def get_termici_analytics(engine: Engine):
         """
     )
 
+    query_medie_2024 = text(
+        """
+           SELECT
+                    `anno`,
+                    `mese`,
+                    `t_media` AS temp_media,
+                    `t_max_media` AS temp_max,
+                    `t_min_media` AS temp_min
+                FROM clima_riepilogo_mensile
+                WHERE `anno` >= 2024
+                 ORDER BY `anno` ASC, `mese` ASC ;
+        """
+    )
+
     query_anomalie = text(
         """
         SELECT
@@ -53,6 +67,12 @@ def get_termici_analytics(engine: Engine):
 
     with engine.connect() as conn_normali:
         df = pd.read_sql(query_normali, con=conn_normali)
+
+    if df.empty:
+        return {}
+
+    with engine.connect() as conn_medie_2024:
+        df_medie_2024 = pd.read_sql(query_medie_2024, con=conn_medie_2024)
 
     if df.empty:
         return {}
@@ -77,6 +97,7 @@ def get_termici_analytics(engine: Engine):
 
     return {
         "medie_mensili": tabella_mesi.to_dict(orient="records"),
+        "medie_2024": df_medie_2024.to_dict(orient="records"),
         "normali_complete": df.to_dict(orient="records"),
         "anomalie_mensili": anomalie_records,
         "trend_annuale": [],

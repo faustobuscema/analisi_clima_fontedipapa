@@ -85,6 +85,76 @@ if dati:
         )
     else:
         st.info("Nessun dato mensile disponibile per la tabella.")
+    # Temepraturature medie, massime e minime mensili per gli anni dal 2024)
+st.subheader("Medie Mensili 2024–2026")
+st.caption("Confronto dei valori medi mensili per anno (2024–2026) e mese (Gennaio–Dicembre).")
+
+medie_2024_raw = dati.get("medie_2024") or []
+
+if medie_2024_raw:
+    df_2024 = pd.DataFrame(medie_2024_raw)
+
+    # Normalizza anno e mese come interi e scarta eventuali righe non valide
+    df_2024["anno"] = pd.to_numeric(df_2024["anno"], errors="coerce")
+    df_2024["mese"] = pd.to_numeric(df_2024["mese"], errors="coerce")
+    df_2024 = df_2024.dropna(subset=["anno", "mese"]).copy()
+    df_2024["anno"] = df_2024["anno"].astype(int)
+    df_2024["mese"] = df_2024["mese"].astype(int)
+
+    # Filtra il range richiesto e costruisce la griglia completa anno (2024-2026) x mese (1-12)
+    df_2024 = df_2024[df_2024["anno"].between(2024, 2026)]
+    griglia = pd.MultiIndex.from_product(
+        [[2024, 2025, 2026], range(1, 13)],
+        names=["anno", "mese"],
+    )
+    df_2024 = (
+        df_2024.drop_duplicates(subset=["anno", "mese"])
+        .set_index(["anno", "mese"])
+        .reindex(griglia)
+        .reset_index()
+    )
+
+    # Etichetta testuale del mese in italiano
+    df_2024["Mese"] = df_2024["mese"].map(mesi_dict)
+
+    # Converte le metriche in numerico per ordinamento e formattazione
+    for col in ("temp_media", "temp_max", "temp_min"):
+        if col in df_2024.columns:
+            df_2024[col] = pd.to_numeric(df_2024[col], errors="coerce")
+
+    # Rinomina e ordina le colonne nell'ordine richiesto
+    df_2024 = df_2024.rename(
+        columns={
+            "anno": "Anno",
+            "temp_media": "Temperatura Media",
+            "temp_max": "Temperatura Massima",
+            "temp_min": "Temperatura Minima",
+        }
+    )
+
+    colonne_2024 = [
+        "Mese",
+        "Anno",
+        "Temperatura Media",
+        "Temperatura Massima",
+        "Temperatura Minima",
+    ]
+    df_2024 = df_2024[[c for c in colonne_2024 if c in df_2024.columns]]
+
+    st.dataframe(
+        df_2024,
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno"),
+            "Anno": st.column_config.NumberColumn("Anno", format="%d"),
+            "Temperatura Media": st.column_config.NumberColumn("Temperatura Media", format="%.2f °C"),
+            "Temperatura Massima": st.column_config.NumberColumn("Temperatura Massima", format="%.2f °C"),
+            "Temperatura Minima": st.column_config.NumberColumn("Temperatura Minima", format="%.2f °C"),
+        },
+    )
+else:
+    st.info("Nessun dato disponibile per le medie mensili 2024–2026.")
     
     # Grafico a dispersione/linee delle anomalie nel tempo
     if not df_mensile.empty and {"anno", "anomalia"}.issubset(df_mensile.columns):
