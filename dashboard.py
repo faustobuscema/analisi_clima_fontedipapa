@@ -100,20 +100,15 @@ if dati:
         df_2024["anno"] = df_2024["anno"].astype(int)
         df_2024["mese"] = df_2024["mese"].astype(int)
 
-        # Filtra il range richiesto e costruisce la griglia completa anno (2024-2026) x mese (1-12)
-        df_2024 = df_2024[df_2024["anno"].between(2024, 2026)]
-        griglia = pd.MultiIndex.from_product(
-            [[2024, 2025, 2026], range(1, 13)],
-            names=["anno", "mese"],
-        )
+        anni = [2024, 2025, 2026]
+        df_2024 = df_2024[df_2024["anno"].isin(anni)]
+        griglia = pd.MultiIndex.from_product([anni, range(1, 13)], names=["anno", "mese"])
         df_2024 = (
             df_2024.drop_duplicates(subset=["anno", "mese"])
             .set_index(["anno", "mese"])
             .reindex(griglia)
             .reset_index()
         )
-
-        # Etichetta testuale del mese in italiano
         df_2024["Mese"] = df_2024["mese"].map(mesi_dict)
 
         # Converte le metriche in numerico per ordinamento e formattazione
@@ -131,29 +126,26 @@ if dati:
             }
         )
 
-        colonne_2024 = [
-            "Mese",
-            "Anno",
-            "Temperatura Media",
-            "Temperatura Massima",
-            "Temperatura Minima",
-        ]
-        df_2024 = df_2024[[c for c in colonne_2024 if c in df_2024.columns]]
+        colonne_anno = ["Mese", "Temperatura Media", "Temperatura Massima", "Temperatura Minima"]
+        colonne_visibili = [c for c in colonne_anno if c in df_2024.columns]
 
-        st.dataframe(
-            df_2024,
-            width=None,
-            height=1348,
-            hide_index=True,
-            use_container_width=False,
-            column_config={
-                "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno"),
-                "Anno": st.column_config.NumberColumn("Anno", format="%d"),
-                "Temperatura Media": st.column_config.NumberColumn("Temperatura Media", format="%.2f °C"),
-                "Temperatura Massima": st.column_config.NumberColumn("Temperatura Massima", format="%.2f °C"),
-                "Temperatura Minima": st.column_config.NumberColumn("Temperatura Minima", format="%.2f °C"),
-            },
-        )
+        colonne_ui = st.columns(3, gap="medium")
+        for col_ui, anno in zip(colonne_ui, anni):
+            with col_ui:
+                st.markdown(f"**Anno {anno}**")
+                df_anno = df_2024[df_2024["anno"] == anno][colonne_visibili]
+                st.dataframe(
+                    df_anno,
+                    height=450,
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={
+                        "Mese": st.column_config.TextColumn("Mese", help=f"Mese del {anno}"),
+                        "Temperatura Media": st.column_config.NumberColumn("Media", format="%.2f °C"),
+                        "Temperatura Massima": st.column_config.NumberColumn("Max", format="%.2f °C"),
+                        "Temperatura Minima": st.column_config.NumberColumn("Min", format="%.2f °C"),
+                    },
+                )
     else:
         st.info("Nessun dato disponibile per le medie mensili 2024–2026.")
 
