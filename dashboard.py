@@ -140,7 +140,6 @@ if dati:
         ]
         df_2024 = df_2024[[c for c in colonne_2024 if c in df_2024.columns]]
 
-<<<<<<< HEAD
         st.dataframe(
             df_2024,
             width=None,
@@ -159,26 +158,6 @@ if dati:
         st.info("Nessun dato disponibile per le medie mensili 2024–2026.")
 
     # Grafico a barre delle anomalie mensili nel tempo
-=======
-    st.dataframe(
-        df_2024,
-        width=None,
-        height= 1348,
-        hide_index=True,
-        use_container_width=False,
-        column_config={
-            "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno"),
-            "Anno": st.column_config.NumberColumn("Anno", format="%d"),
-            "Temperatura Media": st.column_config.NumberColumn("Temperatura Media", format="%.2f °C"),
-            "Temperatura Massima": st.column_config.NumberColumn("Temperatura Massima", format="%.2f °C"),
-            "Temperatura Minima": st.column_config.NumberColumn("Temperatura Minima", format="%.2f °C"),
-        },
-    )
-else:
-    st.info("Nessun dato disponibile per le medie mensili 2024–2026.")
-    
-    # Grafico a dispersione/linee delle anomalie nel tempo
->>>>>>> e97e7de5ff12971d5fa3de321ab18b076b86a90e
     if not df_mensile.empty and {"anno", "anomalia"}.issubset(df_mensile.columns):
         df_plot = df_mensile.copy()
         if "mese" in df_plot.columns:
