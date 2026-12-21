@@ -108,8 +108,8 @@ if dati:
     else:
      st.info("Dati di anomalie mensili non ancora disponibili dall'API.")
     
-    st.markdown("Una rapida lettura del grafico mostra che, ad esempio, per il mese di gennaio (Mese = 1), la temperatura media registrata nel periodo dal 2000 al 2026 è di 6,64 °C.")
-    st.markdown("Esaminando più attentamente il 2025, si possono notare due aree rosse più estese. In particolare, la temperatura media di gennaio è stata di 9,23 °C, ovvero 2,59 °C in più rispetto alla media storica di 6,64 °C.")
+    st.markdown("Una rapida lettura della tabella e del grafico mostra che, ad esempio, per il mese di gennaio (Mese = 1), la temperatura media registrata nel periodo dal 1999 al 2020 è di 6,32 °C.")
+    st.markdown("Esaminando più attentamente il 2025, penultima barra, si possono notare due aree rosse più estese. In particolare, la temperatura media di gennaio è stata di 9,23 °C, ovvero 2,91 °C in più rispetto alla media storica di 6,32 °C.")
 
 
     # --- SEZIONE 2: METRICHE ANNUALI AGGREGATE ---
