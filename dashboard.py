@@ -72,8 +72,10 @@ if dati:
 
         st.dataframe(
             df_tabella,
+            width=None,
+            height= 450,
             hide_index=True,
-            use_container_width=True,
+            use_container_width=False,
             column_config={
                 "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno di riferimento"),
                 "Temperatura Media": st.column_config.NumberColumn("Temperatura Media", format="%.2f °C"),
@@ -83,118 +85,6 @@ if dati:
         )
     else:
         st.info("Nessun dato mensile disponibile per la tabella.")
-
-    # Grafico a barre delle anomalie nel tempo
-    if not df_mensile.empty and {"anno", "anomalia"}.issubset(df_mensile.columns):
-        fig_anomalie = px.bar(
-            df_mensile,
-            x="anno",
-            y="anomalia",
-            color="anomalia",
-            color_continuous_scale=px.colors.sequential.Bluered,
-            hover_data=["mese"] if "mese" in df_mensile.columns else None,
-            title="Anomalie di Temperatura per Mese/Anno (Rosso = Più caldo della norma, Blu = Più freddo)",
-            labels={"anomalia": "Anomalia (°C)", "anno": "Anno", "mese": "Mese"},
-            template="plotly_dark",
-        )
-        st.plotly_chart(fig_anomalie, use_container_width=True)
-
-        st.markdown("Una rapida lettura del grafico mostra che, ad esempio, per il mese di gennaio (Mese = 1), la temperatura media registrata nel periodo dal 2000 al 2026 è di 6,64 °C.")
-        st.markdown("Esaminando più attentamente il 2025, si possono notare due aree rosse più estese. In particolare, la temperatura media di gennaio è stata di 9,23 °C, ovvero 2,59 °C in più rispetto alla media storica di 6,64 °C.")
-    else:
-        st.info("Dati di anomalie mensili non ancora disponibili dall'API.")
-
-    # --- SEZIONE 2: METRICHE ANNUALI AGGREGATE ---
-    st.header("2. Trend ed Eventi Termici Estremi")
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.subheader("Notti Tropicali per Anno")
-        st.markdown("Numero di giorni all'anno in cui la temperatura minima non è scesa sotto i 20°C.")
-        if not df_annuale.empty and {"anno", "notti_tropicali"}.issubset(df_annuale.columns):
-            fig_notti = px.line(
-                df_annuale,
-                x="anno",
-                y="notti_tropicali",
-                markers=True,
-                template="plotly_dark",
-                labels={"notti_tropicali": "Numero di notti", "anno": "Anno"},
-            )
-            st.plotly_chart(fig_notti, use_container_width=True)
-        else:
-            st.info("Nessun dato annuale per le notti tropicali.")
-
-    with col2:
-        st.subheader("Giorni di Gelata per Anno")
-        st.markdown("Numero di giorni all'anno in cui la temperatura minima è scesa sotto lo 0°C.")
-        if not df_annuale.empty and {"anno", "giorni_gelata"}.issubset(df_annuale.columns):
-            fig_gelate = px.bar(
-                df_annuale,
-                x="anno",
-                y="giorni_gelata",
-                template="plotly_dark",
-                color="giorni_gelata",
-                color_continuous_scale=px.colors.sequential.Blues,
-                labels={"giorni_gelata": "Giorni sotto zero", "anno": "Anno"},
-            )
-            st.plotly_chart(fig_gelate, use_container_width=True)
-        else:
-            st.info("Nessun dato annuale per i giorni di gelata.")
-
-    # --- SEZIONE 3: CLIMATOLOGIA DELLE PRECIPITAZIONI E SICCITÀ ---
-    st.header("3. Climatologia delle Precipitazioni e Siccità")
-    st.markdown("Analisi dell'andamento delle piogge, degli eventi estremi e dei periodi di siccità prolungata.")
-
-    df_pioggia = pd.DataFrame(dati.get("precipitazioni_annuali", []))
-
-    if not df_pioggia.empty:
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.subheader("Pioggia Cumulata Annua")
-            st.markdown("Totale millimetri di pioggia registrati ogni anno.")
-            fig_pioggia = px.bar(
-                df_pioggia,
-                x="anno",
-                y="pioggia_totale",
-                template="plotly_dark",
-                color="pioggia_totale",
-                color_continuous_scale=px.colors.sequential.Blues,
-                labels={"pioggia_totale": "Pioggia Totale (mm)", "anno": "Anno"},
-            )
-            st.plotly_chart(fig_pioggia, use_container_width=True)
-
-        with col2:
-            st.subheader("Massimi Giorni Secchi Consecutivi (Dry Spells)")
-            st.markdown("Indicatore di siccità: massimo numero di giorni consecutivi senza pioggia all'anno.")
-            fig_secchi = px.line(
-                df_pioggia,
-                x="anno",
-                y="max_giorni_secchi",
-                markers=True,
-                template="plotly_dark",
-                labels={"max_giorni_secchi": "Giorni consecutivi senza pioggia", "anno": "Anno"},
-                color_discrete_sequence=["#FFA15A"],
-            )
-            st.plotly_chart(fig_secchi, use_container_width=True)
-
-        st.subheader("Indice di Intensità delle Precipitazioni")
-        st.markdown("Rapporto tra pioggia totale e giorni piovosi: evidenzia se la pioggia si concentra in eventi violenti.")
-        fig_intensita = px.line(
-            df_pioggia,
-            x="anno",
-            y="intensita_media",
-            markers=True,
-            template="plotly_dark",
-            labels={"intensita_media": "Intensità media (mm/giorno piovoso)", "anno": "Anno"},
-            color_discrete_sequence=["#00CC96"],
-        )
-        st.plotly_chart(fig_intensita, use_container_width=True)
-    else:
-        st.info("Nessun dato annuale sulle precipitazioni disponibile.")
-
-else:
-    st.error("Impossibile caricare i dati analitici. Assicurati che l'API sia online e che il database contenga i record.")
 
 st.markdown("---")
 st.markdown(

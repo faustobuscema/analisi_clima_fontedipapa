@@ -6,7 +6,7 @@ def get_termici_analytics(engine: Engine):
     # 1. Estraiamo solo i dati strettamente necessari per ottimizzare le performance
     query = text(
         """
-       SELECT
+        SELECT 
         `mese`,
         `norm_t_media` AS temp_media,
         `norm_t_max` AS temp_max,
@@ -20,8 +20,8 @@ def get_termici_analytics(engine: Engine):
         `norm_pressione_msl`,
         `norm_suolo_profondo`
         FROM clima_normale_mensile
-        ORDER BY `mese` ASC
-        """
+        order by `mese` ASC
+    """
     )
 
   ## 'Normale climatologica 1999-2020 della temperatura media mensile (°C)'
@@ -43,6 +43,10 @@ def get_termici_analytics(engine: Engine):
     if df.empty:
         return {}
 
+    # Tabella clima_normale_mensile
+    # Calcola, la temperatura media di ciascuno dei 22 mesi di luglio nell'intervallo 1999-2020
+    # e poi fa la media di questi 22 valori per Luglio ottieni norm_t_media (es. 24,8 °C).
+
     df["mese"] = pd.to_numeric(df["mese"], errors="coerce")
     df = df.dropna(subset=["mese"]).sort_values("mese")
 
@@ -52,6 +56,7 @@ def get_termici_analytics(engine: Engine):
     return {
         "medie_mensili": tabella_mesi.to_dict(orient="records"),
         "normali_complete": df.to_dict(orient="records"),
+        # Placeholder per compatibilità con le altre sezioni della dashboard
         "anomalie_mensili": [],
         "trend_annuale": [],
         "precipitazioni_annuali": [],
