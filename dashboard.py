@@ -18,7 +18,6 @@ mesi_dict = {
     10: "Ottobre", 11: "Novembre", 12: "Dicembre",
 }
 
-
 @st.cache_data(ttl=3600)  # Memorizza i calcoli per un'ora per velocizzare il caricamento
 def ottieni_analisi_climatiche():
     try:
@@ -35,6 +34,7 @@ dati = ottieni_analisi_climatiche()
 if dati:
     df_mensile = pd.DataFrame(dati.get("anomalie_mensili", []))
     df_annuale = pd.DataFrame(dati.get("trend_annuale", []))
+    medie_2024_raw = dati.get("medie_2024") or []
     medie_raw = dati.get("medie_mensili") or dati.get("statistiche_mensili") or []
 
     # --- SEZIONE 1: ANOMALIE TERMICHE GLOBALI ---
@@ -73,7 +73,7 @@ if dati:
         st.dataframe(
             df_tabella,
             width=None,
-            height= 450,
+            height=450,
             hide_index=True,
             use_container_width=False,
             column_config={
@@ -85,107 +85,107 @@ if dati:
         )
     else:
         st.info("Nessun dato mensile disponibile per la tabella.")
-    # Temepraturature medie, massime e minime mensili per gli anni dal 2024)
-st.subheader("Medie Mensili 2024–2026")
-st.caption("Confronto dei valori medi mensili per anno (2024–2026) e mese (Gennaio–Dicembre).")
 
-medie_2024_raw = dati.get("medie_2024") or []
+    # Temperature medie, massime e minime mensili per gli anni dal 2024 al 2026
+    st.subheader("Medie Mensili 2024–2026")
+    st.caption("Confronto dei valori medi mensili per anno (2024–2026) e mese (Gennaio–Dicembre).")
 
-if medie_2024_raw:
-    df_2024 = pd.DataFrame(medie_2024_raw)
+    if medie_2024_raw:
+        df_2024 = pd.DataFrame(medie_2024_raw)
 
-    # Normalizza anno e mese come interi e scarta eventuali righe non valide
-    df_2024["anno"] = pd.to_numeric(df_2024["anno"], errors="coerce")
-    df_2024["mese"] = pd.to_numeric(df_2024["mese"], errors="coerce")
-    df_2024 = df_2024.dropna(subset=["anno", "mese"]).copy()
-    df_2024["anno"] = df_2024["anno"].astype(int)
-    df_2024["mese"] = df_2024["mese"].astype(int)
+        # Normalizza anno e mese come interi e scarta eventuali righe non valide
+        df_2024["anno"] = pd.to_numeric(df_2024["anno"], errors="coerce")
+        df_2024["mese"] = pd.to_numeric(df_2024["mese"], errors="coerce")
+        df_2024 = df_2024.dropna(subset=["anno", "mese"]).copy()
+        df_2024["anno"] = df_2024["anno"].astype(int)
+        df_2024["mese"] = df_2024["mese"].astype(int)
 
-    # Filtra il range richiesto e costruisce la griglia completa anno (2024-2026) x mese (1-12)
-    df_2024 = df_2024[df_2024["anno"].between(2024, 2026)]
-    griglia = pd.MultiIndex.from_product(
-        [[2024, 2025, 2026], range(1, 13)],
-        names=["anno", "mese"],
-    )
-    df_2024 = (
-        df_2024.drop_duplicates(subset=["anno", "mese"])
-        .set_index(["anno", "mese"])
-        .reindex(griglia)
-        .reset_index()
-    )
+        # Filtra il range richiesto e costruisce la griglia completa anno (2024-2026) x mese (1-12)
+        df_2024 = df_2024[df_2024["anno"].between(2024, 2026)]
+        griglia = pd.MultiIndex.from_product(
+            [[2024, 2025, 2026], range(1, 13)],
+            names=["anno", "mese"],
+        )
+        df_2024 = (
+            df_2024.drop_duplicates(subset=["anno", "mese"])
+            .set_index(["anno", "mese"])
+            .reindex(griglia)
+            .reset_index()
+        )
 
-    # Etichetta testuale del mese in italiano
-    df_2024["Mese"] = df_2024["mese"].map(mesi_dict)
+        # Etichetta testuale del mese in italiano
+        df_2024["Mese"] = df_2024["mese"].map(mesi_dict)
 
-    # Converte le metriche in numerico per ordinamento e formattazione
-    for col in ("temp_media", "temp_max", "temp_min"):
-        if col in df_2024.columns:
-            df_2024[col] = pd.to_numeric(df_2024[col], errors="coerce")
+        # Converte le metriche in numerico per ordinamento e formattazione
+        for col in ("temp_media", "temp_max", "temp_min"):
+            if col in df_2024.columns:
+                df_2024[col] = pd.to_numeric(df_2024[col], errors="coerce")
 
-    # Rinomina e ordina le colonne nell'ordine richiesto
-    df_2024 = df_2024.rename(
-        columns={
-            "anno": "Anno",
-            "temp_media": "Temperatura Media",
-            "temp_max": "Temperatura Massima",
-            "temp_min": "Temperatura Minima",
-        }
-    )
+        # Rinomina e ordina le colonne nell'ordine richiesto
+        df_2024 = df_2024.rename(
+            columns={
+                "anno": "Anno",
+                "temp_media": "Temperatura Media",
+                "temp_max": "Temperatura Massima",
+                "temp_min": "Temperatura Minima",
+            }
+        )
 
-    colonne_2024 = [
-        "Mese",
-        "Anno",
-        "Temperatura Media",
-        "Temperatura Massima",
-        "Temperatura Minima",
-    ]
-    df_2024 = df_2024[[c for c in colonne_2024 if c in df_2024.columns]]
+        colonne_2024 = [
+            "Mese",
+            "Anno",
+            "Temperatura Media",
+            "Temperatura Massima",
+            "Temperatura Minima",
+        ]
+        df_2024 = df_2024[[c for c in colonne_2024 if c in df_2024.columns]]
 
-    st.dataframe(
-        df_2024,
-        width=None,
-        height= 1350,
-        hide_index=True,
-        use_container_width=True,
-        column_config={
-            "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno"),
-            "Anno": st.column_config.NumberColumn("Anno", format="%d"),
-            "Temperatura Media": st.column_config.NumberColumn("Temperatura Media", format="%.2f °C"),
-            "Temperatura Massima": st.column_config.NumberColumn("Temperatura Massima", format="%.2f °C"),
-            "Temperatura Minima": st.column_config.NumberColumn("Temperatura Minima", format="%.2f °C"),
-        },
-    )
-else:
-    st.info("Nessun dato disponibile per le medie mensili 2024–2026.")
-    
-    # Grafico a dispersione/linee delle anomalie nel tempo
+        st.dataframe(
+            df_2024,
+            width=None,
+            height=1348,
+            hide_index=True,
+            use_container_width=False,
+            column_config={
+                "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno"),
+                "Anno": st.column_config.NumberColumn("Anno", format="%d"),
+                "Temperatura Media": st.column_config.NumberColumn("Temperatura Media", format="%.2f °C"),
+                "Temperatura Massima": st.column_config.NumberColumn("Temperatura Massima", format="%.2f °C"),
+                "Temperatura Minima": st.column_config.NumberColumn("Temperatura Minima", format="%.2f °C"),
+            },
+        )
+    else:
+        st.info("Nessun dato disponibile per le medie mensili 2024–2026.")
+
+    # Grafico a barre delle anomalie mensili nel tempo
     if not df_mensile.empty and {"anno", "anomalia"}.issubset(df_mensile.columns):
         df_plot = df_mensile.copy()
         if "mese" in df_plot.columns:
             df_plot["mese_nome"] = pd.to_numeric(df_plot["mese"], errors="coerce").map(mesi_dict)
 
         fig_anomalie = px.bar(
-            df_mensile,
+            df_plot,
             x="anno",
             y="anomalia",
             color="anomalia",
             color_continuous_scale=px.colors.sequential.Bluered,
             color_continuous_midpoint=0,
-            hover_data=["mese"] if "mese" in df_plot.columns else None,
+            hover_data=["mese_nome"] if "mese_nome" in df_plot.columns else None,
             title="Anomalie di Temperatura per Mese/Anno (Rosso = Più caldo della norma, Blu = Più freddo)",
             labels={"anomalia": "Anomalia (°C)", "anno": "Anno", "mese_nome": "Mese"},
             template="plotly_dark",
         )
-        st.plotly_chart(fig_anomalie, width='stretch')
+        st.plotly_chart(fig_anomalie, use_container_width=True)
     else:
-     st.info("Dati di anomalie mensili non ancora disponibili dall'API.")
-    
+        st.info("Dati di anomalie mensili non ancora disponibili dall'API.")
+
     st.markdown("Una rapida lettura della tabella e del grafico mostra che, ad esempio, per il mese di gennaio (Mese = 1), la temperatura media registrata nel periodo dal 1999 al 2020 è di 6,32 °C.")
     st.markdown("Esaminando più attentamente il 2025, penultima barra, si possono notare due aree rosse più estese. In particolare, la temperatura media di gennaio è stata di 9,23 °C, ovvero 2,91 °C in più rispetto alla media storica di 6,32 °C.")
 
-
     # --- SEZIONE 2: METRICHE ANNUALI AGGREGATE ---
 
+else:
+    st.error("Impossibile caricare i dati analitici. Assicurati che l'API sia online e che il database contenga i record.")
 
 st.markdown("---")
 st.markdown(
