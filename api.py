@@ -76,7 +76,7 @@ def leggi_tabella(nome_tabella: str, limite: int = Query(default=12, ge=1, le=10
     ordinamento_tabelle = {
         "meteo_storico": "`time` DESC",
         "meteo_previsioni": "`time` DESC",
-        "stazioni_meteo": "`time` DESC",
+        "clima_riepilogo_mensile": "`anno` ASC, `mese` ASC",
         "clima_normale_mensile": "`mese` ASC",
     }
 
