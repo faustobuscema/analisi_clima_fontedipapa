@@ -133,7 +133,8 @@ if dati:
         for col_ui, anno in zip(colonne_ui, anni):
             with col_ui:
                 st.markdown(f"**Anno {anno}**")
-                df_anno = df_2024[df_2024["anno"] == anno][colonne_visibili]
+                df_anno = df_2024[df_2024["Anno"] == anno][colonne_visibili]
+
                 st.dataframe(
                     df_anno,
                     height=450,
