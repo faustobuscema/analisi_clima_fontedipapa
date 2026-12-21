@@ -46,12 +46,12 @@ def get_termici_analytics(engine: Engine):
         SELECT
             YEAR(m.`time`) AS anno,
             MONTH(m.`time`) AS mese,
-            AVG(m.`t_media`) AS temp_mensile,
-            AVG(m.`t_media`) - c.`norm_t_media` AS anomalia
+            AVG(m.`temperature_2m (°C)`) AS temp_mensile,
+            AVG(m.`temperature_2m (°C)`) - c.`norm_t_media` AS anomalia
         FROM meteo_storico m
         INNER JOIN clima_normale_mensile c
             ON MONTH(m.`time`) = c.`mese`
-        WHERE m.`t_media` IS NOT NULL
+        WHERE m.`temperature_2m (°C)` IS NOT NULL
         GROUP BY YEAR(m.`time`), MONTH(m.`time`), c.`norm_t_media`
         ORDER BY anno ASC, mese ASC
         """
