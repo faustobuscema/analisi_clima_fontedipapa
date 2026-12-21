@@ -8,9 +8,9 @@ def get_termici_analytics(engine: Engine):
         """
         SELECT 
         `mese`,
-        `norm_t_media`,         -- as 'Normale climatologica 1999-2020 della temperatura media mensile (°C)',
-        `norm_t_min`,           -- as 'Normale climatologica 1999-2020 della temperatura minima media mensile (°C)',
-        `norm_t_max`,           -- as  'Normale climatologica 1999-2020 della temperatura massima media mensile (°C)',
+        `norm_t_media` AS temp_media, -- as 'Normale climatologica 1999-2020 della temperatura media mensile (°C)',
+        `norm_t_max` AS temp_max,  -- as 'Normale climatologica 1999-2020 della temperatura minima media mensile (°C)',
+        `norm_t_min` AS temp_min,  -- as  'Normale climatologica 1999-2020 della temperatura massima media mensile (°C)',
         `norm_escursione`,      -- as 'Normale climatologica 1999-2020 dell escursione termica diurna media (°C)',
         `norm_pioggia_mm`,      -- as 'Normale climatologica 1999-2020 delle precipitazioni cumulate mensili (mm)',
         `norm_giorni_piovosi`,  -- as 'Media 1999-2020 dei giorni piovosi nel mese (precipitazione >= 1.0 mm)',
