@@ -13,7 +13,7 @@ load_dotenv()
 app = FastAPI(
     title="TiDB Meteo API Service",
     description="Servizio REST per l'estrazione dei dati meteo da TiDB (compatibile MySQL)",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 # 3. Configurazione CORS per permettere la comunicazione con Streamlit / Front-End
@@ -72,29 +72,38 @@ def home():
 
 
 @app.get("/api/dati/{nome_tabella}")
-def leggi_tabella(nome_tabella: str, limite: int = Query(default=10, ge=1, le=1000)):
-    tabelle_consentite = ["meteo_storico", "meteo_previsioni", "stazioni_meteo"]
+def leggi_tabella(nome_tabella: str, limite: int = Query(default=12, ge=1, le=1000)):
+    ordinamento_tabelle = {
+        "meteo_storico": "`time` DESC",
+        "meteo_previsioni": "`time` DESC",
+        "stazioni_meteo": "`time` DESC",
+        "clima_normale_mensile": "`mese` ASC",
+    }
 
-    if nome_tabella not in tabelle_consentite:
+    if nome_tabella not in ordinamento_tabelle:
         raise HTTPException(
             status_code=400,
-            detail=f"Tabella '{nome_tabella}' non valida o non autorizzata. Tabelle disponibili: {tabelle_consentite}"
+            detail=(
+                f"Tabella '{nome_tabella}' non valida o non autorizzata. "
+                f"Tabelle disponibili: {list(ordinamento_tabelle.keys())}"
+            ),
         )
 
     try:
+        order_by = ordinamento_tabelle[nome_tabella]
         with engine.connect() as connection:
-            query_string = f"SELECT * FROM `{nome_tabella}` ORDER BY `time` DESC LIMIT :limite"
+            query_string = f"SELECT * FROM `{nome_tabella}` ORDER BY {order_by} LIMIT :limite"
             result = connection.execute(text(query_string), {"limite": limite})
             dati = [dict(row._mapping) for row in result]
             return {
                 "tabella": nome_tabella,
                 "record_trovati": len(dati),
-                "risultati": dati
+                "risultati": dati,
             }
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Errore durante l'interrogazione del database: {str(e)}"
+            detail=f"Errore durante l'interrogazione del database: {str(e)}",
         )
 
 
@@ -110,5 +119,5 @@ def api_trend_termici():
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Errore durante l'elaborazione dell'analisi climatica: {str(e)}"
+            detail=f"Errore durante l'elaborazione dell'analisi climatica: {str(e)}",
         )
