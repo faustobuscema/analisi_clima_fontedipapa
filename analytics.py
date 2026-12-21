@@ -18,7 +18,7 @@ def get_termici_analytics(engine: Engine):
         `norm_giorni_gelo`,             -- as 'Media 1999-2020 dei giorni di gelo nel mese (t_min < 0°C)',
         `norm_giorni_caldi_30`,         -- as 'Media 1999-2020 dei giorni con temperatura massima >= 30°C nel mese',
         `norm_pressione_msl`,           -- as 'Normale climatologica 1999-2020 della pressione media al livello del mare (hPa)',
-        `norm_suolo_profondo`,          -- as 'Normale climatologica 1999-2020 della temperatura del suolo 100-255 cm (°C)'
+        `norm_suolo_profondo`          -- as 'Normale climatologica 1999-2020 della temperatura del suolo 100-255 cm (°C)'
         FROM clima_normale_mensile
    ORDER BY `mese` ASC
         """
