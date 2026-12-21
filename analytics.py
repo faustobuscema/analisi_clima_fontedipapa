@@ -1,6 +1,11 @@
 import pandas as pd
 from sqlalchemy import Engine, text
 
+  ## Tabella clima_normale_mensile
+  ## Calcola, la temperatura media di ciascuno dei 22 mesi di luglio nell'intervallo 1999-2020
+  ## e poi fa la media di questi 22 valori per Luglio ottieni norm_t_media (es. 24,8 °C).
+
+
 def get_termici_analytics(engine: Engine):
     """Mostra per il Trend Termico e Cambiamento Climatico (1999-2020)."""
     # 1. Estraiamo solo i dati strettamente necessari per ottimizzare le performance
@@ -36,16 +41,27 @@ def get_termici_analytics(engine: Engine):
   ## 'Normale climatologica 1999-2020 della pressione media al livello del mare (hPa)'
   ##'Normale climatologica 1999-2020 della temperatura del suolo 100-255 cm (°C)'
 
+    query_anomalie = text(
+        """
+        SELECT
+            YEAR(m.`time`) AS anno,
+            MONTH(m.`time`) AS mese,
+            AVG(m.`t_media`) AS temp_mensile,
+            AVG(m.`t_media`) - c.`norm_t_media` AS anomalia
+        FROM meteo_storico m
+        INNER JOIN clima_normale_mensile c
+            ON MONTH(m.`time`) = c.`mese`
+        WHERE m.`t_media` IS NOT NULL
+        GROUP BY YEAR(m.`time`), MONTH(m.`time`), c.`norm_t_media`
+        ORDER BY anno ASC, mese ASC
+        """
+    )
 
     with engine.connect() as connection:
         df = pd.read_sql(query, con=connection)
-
     if df.empty:
         return {}
-
-    # Tabella clima_normale_mensile
-    # Calcola, la temperatura media di ciascuno dei 22 mesi di luglio nell'intervallo 1999-2020
-    # e poi fa la media di questi 22 valori per Luglio ottieni norm_t_media (es. 24,8 °C).
+    df_anomalie = pd.read_sql(query_anomalie, con=connection)
 
     df["mese"] = pd.to_numeric(df["mese"], errors="coerce")
     df = df.dropna(subset=["mese"]).sort_values("mese")
@@ -53,11 +69,19 @@ def get_termici_analytics(engine: Engine):
     tabella_mesi = df[["mese", "temp_media", "temp_max", "temp_min"]].copy()
     tabella_mesi["mese"] = tabella_mesi["mese"].astype(int)
 
+    if not df_anomalie.empty:
+        df_anomalie["anno"] = df_anomalie["anno"].astype(int)
+        df_anomalie["mese"] = df_anomalie["mese"].astype(int)
+        df_anomalie["temp_mensile"] = df_anomalie["temp_mensile"].round(2)
+        df_anomalie["anomalia"] = df_anomalie["anomalia"].round(2)
+        anomalie_records = df_anomalie.to_dict(orient="records")
+    else:
+        anomalie_records = []
+
     return {
         "medie_mensili": tabella_mesi.to_dict(orient="records"),
         "normali_complete": df.to_dict(orient="records"),
-        # Placeholder per compatibilità con le altre sezioni della dashboard
-        "anomalie_mensili": [],
+        "anomalie_mensili": anomalie_records,
         "trend_annuale": [],
         "precipitazioni_annuali": [],
     }

@@ -86,6 +86,35 @@ if dati:
     else:
         st.info("Nessun dato mensile disponibile per la tabella.")
 
+    if not df_mensile.empty and {"anno", "anomalia"}.issubset(df_mensile.columns):
+        df_plot = df_mensile.copy()
+        if "mese" in df_plot.columns:
+            df_plot["mese_nome"] = pd.to_numeric(df_plot["mese"], errors="coerce").map(mesi_dict)
+
+    # Grafico a dispersione/linee delle anomalie nel tempo
+    fig_anomalie = px.bar(
+        df_mensile,
+        x="anno",
+        y="anomalia",
+        color="anomalia",
+        color_continuous_scale=px.colors.sequential.Bluered,
+        color_continuous_midpoint=0,
+        hover_data=["mese_nome"] if "mese_nome" in df_plot.columns else None,
+        title="Anomalie di Temperatura per Mese/Anno (Rosso = Più caldo della norma, Blu = Più freddo)",
+        labels={"anomalia": "Anomalia (°C)", "anno": "Anno", "mese_nome": "Mese"},
+        template="plotly_dark",
+    )
+    st.plotly_chart(fig_anomalie, width='stretch')
+else:
+    st.info("Dati di anomalie mensili non ancora disponibili dall'API.")
+    
+    st.markdown("Una rapida lettura del grafico mostra che, ad esempio, per il mese di gennaio (Mese = 1), la temperatura media registrata nel periodo dal 2000 al 2026 è di 6,64 °C.")
+    st.markdown("Esaminando più attentamente il 2025, si possono notare due aree rosse più estese. In particolare, la temperatura media di gennaio è stata di 9,23 °C, ovvero 2,59 °C in più rispetto alla media storica di 6,64 °C.")
+
+
+    # --- SEZIONE 2: METRICHE ANNUALI AGGREGATE ---
+
+
 st.markdown("---")
 st.markdown(
     "Dati meteo forniti da [Open-Meteo.com](https://open-meteo.com) (Licenza [CC BY 4.0](https://creativecommons.org))."
