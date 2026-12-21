@@ -144,9 +144,9 @@ if medie_2024_raw:
     st.dataframe(
         df_2024,
         width=None,
-        height= 1350,
+        height= 1348,
         hide_index=True,
-        use_container_width=True,
+        use_container_width=False,
         column_config={
             "Mese": st.column_config.TextColumn("Mese", help="Mese dell'anno"),
             "Anno": st.column_config.NumberColumn("Anno", format="%d"),
