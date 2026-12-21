@@ -40,7 +40,7 @@ if dati:
     # --- SEZIONE 1: ANOMALIE TERMICHE GLOBALI ---
     st.header("1. Anomalie Termiche Mensili")
 
-    st.markdown("Visualizzazione dello scostamento termico di ciascun mese rispetto alla sua media storica globale.")
+    st.markdown("Visualizzazione dello scostamento termico di ciascun mese rispetto alla sua media storica globale calcolata dal 1999 al 2020.")
     st.markdown("Elaborazione e calcolo degli indici climatici basati sulle rilevazioni a 2m di altezza.")
     st.markdown("La tabella mostra i valori mensili di riferimento da Gennaio a Dicembre, mentre il grafico mostra le anomalie di temperatura per ogni mese/anno.")
 

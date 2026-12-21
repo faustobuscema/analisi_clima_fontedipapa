@@ -1,34 +1,6 @@
 import pandas as pd
 from sqlalchemy import Engine, text
 
-  ## Tabella clima_normale_mensile
-  ## Calcola, la temperatura media di ciascuno dei 22 mesi di luglio nell'intervallo 1999-2020
-  ## e poi fa la media di questi 22 valori per Luglio ottieni norm_t_media (es. 24,8 °C).
-
-
-def get_termici_analytics(engine: Engine):
-    """Mostra per il Trend Termico e Cambiamento Climatico (1999-2020)."""
-    # 1. Estraiamo solo i dati strettamente necessari per ottimizzare le performance
-    query = text(
-        """
-        SELECT 
-        `mese`,
-        `norm_t_media` AS temp_media,
-        `norm_t_max` AS temp_max,
-        `norm_t_min` AS temp_min,
-        `norm_escursione`,
-        `norm_pioggia_mm`,
-        `norm_giorni_piovosi`,
-        `norm_notti_tropicali`,
-        `norm_giorni_gelo`,
-        `norm_giorni_caldi_30`,
-        `norm_pressione_msl`,
-        `norm_suolo_profondo`
-        FROM clima_normale_mensile
-        order by `mese` ASC
-    """
-    )
-
   ## 'Normale climatologica 1999-2020 della temperatura media mensile (°C)'
   ## 'Normale climatologica 1999-2020 della temperatura minima media mensile (°C)'
   ## 'Normale climatologica 1999-2020 della temperatura massima media mensile (°C)'
@@ -40,6 +12,28 @@ def get_termici_analytics(engine: Engine):
   ## 'Media 1999-2020 dei giorni con temperatura massima >= 30°C nel mese'
   ## 'Normale climatologica 1999-2020 della pressione media al livello del mare (hPa)'
   ##'Normale climatologica 1999-2020 della temperatura del suolo 100-255 cm (°C)'
+
+def get_termici_analytics(engine: Engine):
+    """Restituisce le normali climatologiche mensili (1999-2020) e le anomalie."""
+    query_normali = text(
+        """
+        SELECT
+            `mese`,
+            `norm_t_media` AS temp_media,
+            `norm_t_max` AS temp_max,
+            `norm_t_min` AS temp_min,
+            `norm_escursione`,
+            `norm_pioggia_mm`,
+            `norm_giorni_piovosi`,
+            `norm_notti_tropicali`,
+            `norm_giorni_gelo`,
+            `norm_giorni_caldi_30`,
+            `norm_pressione_msl`,
+            `norm_suolo_profondo`
+        FROM clima_normale_mensile
+        ORDER BY `mese` ASC
+        """
+    )
 
     query_anomalie = text(
         """
@@ -57,11 +51,14 @@ def get_termici_analytics(engine: Engine):
         """
     )
 
-    with engine.connect() as connection:
-        df = pd.read_sql(query, con=connection)
+    with engine.connect() as conn_normali:
+        df = pd.read_sql(query_normali, con=conn_normali)
+
     if df.empty:
         return {}
-    df_anomalie = pd.read_sql(query_anomalie, con=connection)
+
+    with engine.connect() as conn_anomalie:
+        df_anomalie = pd.read_sql(query_anomalie, con=conn_anomalie)
 
     df["mese"] = pd.to_numeric(df["mese"], errors="coerce")
     df = df.dropna(subset=["mese"]).sort_values("mese")
