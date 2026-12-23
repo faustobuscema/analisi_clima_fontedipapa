@@ -59,7 +59,8 @@ def get_termici_analytics(engine: Engine):
         FROM meteo_storico m
         INNER JOIN clima_normale_mensile c
             ON MONTH(m.`time`) = c.`mese`
-        WHERE m.`temperature_2m (°C)` IS NOT NULL
+        WHERE YEAR(m.`time`)>=1990
+        AND m.`temperature_2m (°C)` IS NOT NULL
         GROUP BY YEAR(m.`time`), MONTH(m.`time`), c.`norm_t_media`
         ORDER BY anno ASC, mese ASC
         """
