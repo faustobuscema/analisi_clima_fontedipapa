@@ -152,8 +152,10 @@ if dati:
 
     # Grafico a barre delle anomalie mensili nel tempo
     if not df_mensile.empty and {"anno", "anomalia"}.issubset(df_mensile.columns):
-        (df_mensile["anno"] >= 1990)
         df_plot = df_mensile.copy()
+        df_plot["anno"] = pd.to_numeric(df_plot["anno"], errors="coerce")
+        df_plot = df_plot[df_plot["anno"] >= 1990].copy()
+        df_plot["anno"] = df_plot["anno"].astype(int)
         if "mese" in df_plot.columns:
             df_plot["mese_nome"] = pd.to_numeric(df_plot["mese"], errors="coerce").map(mesi_dict)
 
